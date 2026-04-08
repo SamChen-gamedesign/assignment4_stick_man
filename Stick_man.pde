@@ -65,6 +65,7 @@ void buildMyMap() {
   // 你可以在这里添加更多墙壁和平台
   // walls.add(new Wall(x, y, width, height));
   // platforms.add(new Platform(x, y, width, height));
+  walls.add(new Wall(300, 1800, 50, 200));
 }
 
 // ========== 输入处理 ==========
@@ -87,4 +88,9 @@ void keyPressed() {
 void keyReleased() {
   if (key == 'a' || key == 'A') player.left = false;
   if (key == 'd' || key == 'D') player.right = false;
+}
+
+void mousePressed() {
+  // 尝试开火
+  player.tryShoot();
 }
