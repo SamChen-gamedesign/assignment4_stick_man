@@ -1,4 +1,4 @@
-// ========== 游戏世界类 ==========
+// ========== World ==========
 class GameWorld {
   float width, height;
   
@@ -8,7 +8,7 @@ class GameWorld {
   }
 }
 
-// ========== 摄像机类 ==========
+// ========== Camera ==========
 class Camera {
   float x, y;
   
@@ -28,7 +28,7 @@ class Camera {
   }
 }
 
-// ========== 碰撞箱类 ==========
+// ========== Collision box ==========
 class Rect {
   float x, y, w, h;
   

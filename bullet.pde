@@ -1,4 +1,4 @@
-// ========== 子弹类 ==========
+// ========== Bullet part ==========
 class Bullet {
   float x, y;
   float vx, vy;
@@ -16,6 +16,7 @@ class Bullet {
     this.vy = sin(angle) * speed;
   }
   
+  // Update the bullet
   void update() {
     if (!active) return;
     
@@ -28,6 +29,7 @@ class Bullet {
     }
   }
   
+  // Draw the bullet
   void display() {
     if (!active) return;
     
@@ -38,7 +40,7 @@ class Bullet {
     fill(255, 255, 0, 100);
     ellipse(x, y, size * 2, size * 2);
   }
-  
+  // Wall collision check
   boolean checkWallCollision(ArrayList<Wall> walls) {
     Rect bulletRect = new Rect(x - size/2, y - size/2, size, size);
     for (Wall wall : walls) {
@@ -49,7 +51,7 @@ class Bullet {
     }
     return false;
   }
-  
+  // Platform collision check
   boolean checkPlatformCollision(ArrayList<Platform> platforms) {
     Rect bulletRect = new Rect(x - size/2, y - size/2, size, size);
     for (Platform platform : platforms) {

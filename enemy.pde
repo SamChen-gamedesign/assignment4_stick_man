@@ -1,4 +1,4 @@
-// ========== 近战敌人类（带走路动画） ==========
+// ========== Enemy part ==========
 class Enemy {
   float x, y;
   float w = 8;
@@ -13,7 +13,7 @@ class Enemy {
   
   float collisionOffset = 22;
   
-  // 动画相关
+  // Animation basic data
   float walkCycle = 0;
   float walkSpeed = 0.15;
   
@@ -32,6 +32,7 @@ class Enemy {
   
   boolean moveRight = true;
   
+  //Enemy moving
   Enemy(float startX, float startY) {
     x = startX;
     y = startY;
@@ -120,7 +121,7 @@ class Enemy {
       isAlive = false;
     }
   }
-  
+  // Bullet check
   boolean checkBulletCollision(Bullet bullet) {
     if (!isAlive) return false;
     
@@ -136,7 +137,7 @@ class Enemy {
     }
     return false;
   }
-  
+  // Draw the wall
   void display() {
     if (!isAlive) return;
     

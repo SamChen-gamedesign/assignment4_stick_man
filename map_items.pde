@@ -1,4 +1,4 @@
-// ========== 墙壁类 ==========
+// ========== Wall ==========
 class Wall {
   float x, y, w, h;
   color col;
@@ -30,7 +30,7 @@ class Wall {
   }
 }
 
-// ========== 平台类 ==========
+// ========== Platform part ==========
 class Platform {
   float x, y, w, h;
   color col;

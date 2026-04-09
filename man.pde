@@ -1,66 +1,66 @@
 // ========== 火柴人主角类 ==========
 class Stickman {
-  // 位置
+  // Start place
   float x, y;
   
-  // 物理属性
+  // Basic data
   float vx = 0, vy = 0;
   float gravity = 0.6;
-  float jumpPower = -10;
+  float jumpPower = -15;
   boolean onGround = false;
   
-  // 移动属性
+  // Moving data
   float speed = 4;
   boolean left = false, right = false, jump = false;
   int facing = 1;
   
-  // 生命值系统
+  // Live system
   int health = 5;
   int invincibleFrames = 0;
   int invincibleDuration = 30;
   
-  // 火柴人尺寸
+  // It's size
   float bodyHeight = 40;
   float bodyWidth = 8;
   float headSize = 16;
   
-  // 腿部关节尺寸
+  // Leg size
   float upperLegLength = 14;
   float lowerLegLength = 14;
   
-  // 手臂尺寸
+  // Arm size
   float armLength = 22;
   
-  // 手枪尺寸
+  // Gunsize
   float gunLength = 15;
   float gunWidth = 5;
   float gunBarrelLength = 6;
   
-  // 开火系统
+  // Fire system
   float lastShootTime = 0;
   float shootDelay = 0.33;
   float muzzleFlashTime = 0;
   float muzzleFlashDuration = 0.2;
   
-  // 子弹系统
+  // Bullet system
   ArrayList<Bullet> bullets;
   float bulletSpeed = 15;
   
-  // 动画相关
+  // Animation
   float walkCycle = 0;
   float walkSpeed = 0.15;
   
-  // 鼠标位置
+  // Mouse location
   float mouseWorldX = 0;
   float mouseWorldY = 0;
   
-  // 腿部角度
+  // Leg angle
   float legIdleAngle = 90;
   float legWalkSwing = 35;
   float kneeBendIdle = 10;
   float kneeBendWalk = 20;
   
-  // 跳跃参数
+  // Jumping data
   float jumpLegLeftAngle = 120;
   float jumpLegRightAngle = 60;
   float jumpKneeAngle = 50;
@@ -72,7 +72,7 @@ class Stickman {
   }
   
   void update(ArrayList<Wall> walls, ArrayList<Platform> platforms) {
-    // 更新无敌帧
+    // Update invincibility frames
     if (invincibleFrames > 0) {
       invincibleFrames--;
     }
@@ -123,7 +123,7 @@ class Stickman {
         break;
       }
     }
-    
+    //Platform inteaction
     float oldY = y;
     y = newY;
     for (Platform platform : platforms) {
@@ -153,7 +153,7 @@ class Stickman {
       walkCycle = 0;
     }
   }
-  
+  // Damage check
   void takeDamage(int damage) {
     if (invincibleFrames > 0) return;
     health -= damage;
@@ -164,14 +164,14 @@ class Stickman {
       die();
     }
   }
-  
+  // Die
   void die() {
     x = 100;
     y = 500;
     health = 5;
     vy = 0;
   }
-  
+  // Enemy collision check
   boolean checkCollisionWithEnemy(Enemy enemy) {
     Rect playerRect = getRect();
     Rect enemyRect = enemy.getRect();
@@ -181,7 +181,7 @@ class Stickman {
             playerRect.y < enemyRect.y + enemyRect.h &&
             playerRect.y + playerRect.h > enemyRect.y);
   }
-  
+  // Shoot part
   boolean tryShoot() {
     float currentTime = millis() / 1000.0;
     if (currentTime - lastShootTime >= shootDelay) {
@@ -192,7 +192,7 @@ class Stickman {
     }
     return false;
   }
-  
+  // Draw the bullet
   void createBullet() {
     float mouseRelativeX = mouseWorldX - (x + bodyWidth/2);
     float mouseRelativeY = mouseWorldY - (y + bodyHeight/2);
@@ -239,36 +239,32 @@ class Stickman {
     pushMatrix();
     translate(x + bodyWidth/2, y + bodyHeight/2);
     
-    // ===== 在头顶绘制血条 =====
+    // ===== Display health bar =====
     float headY = -bodyHeight/2 - headSize/2;
     float barWidth = 30;
     float barHeight = 5;
     float barX = -barWidth/2;
     float barY = headY - headSize/2 - 8;
-    
-    // 血条背景
+   
     fill(0, 0, 0, 150);
     noStroke();
     rect(barX, barY, barWidth, barHeight);
     
-    // 血条前景
     fill(255, 0, 0);
     float healthPercent = health / 5.0;
     rect(barX, barY, barWidth * healthPercent, barHeight);
     
-    // 血条边框
     stroke(255);
     noFill();
     rect(barX, barY, barWidth, barHeight);
     
-    // 血量数字
     fill(255);
     textSize(10);
     textAlign(CENTER, CENTER);
     text(health + "/5", 0, barY + barHeight/2);
     textAlign(LEFT, BASELINE);
     
-    // ===== 原有绘制代码 =====
+    // ===== Animation part =====
     float swing = sin(walkCycle);
     boolean isWalking = onGround && (left || right);
     boolean isJumping = !onGround;
@@ -302,7 +298,7 @@ class Stickman {
     
     scale(facing, 1);
     
-    // 受伤闪烁效果
+    // Hurt animation
     if (invincibleFrames > 0 && (frameCount % 5 < 2)) {
       stroke(255, 100, 100);
       fill(255, 100, 100);
@@ -311,14 +307,14 @@ class Stickman {
       fill(255);
     }
     
-    // 头部
+    // Head
     float headYPos = -bodyHeight/2 - headSize/2;
     ellipse(0, headYPos, headSize, headSize);
     
-    // 身体
+    // Body
     line(0, -bodyHeight/2, 0, bodyHeight/2);
     
-    // 左腿
+    // Leg
     float leftHipX = 0;
     float leftHipY = bodyHeight/3;
     float leftKneeX = cos(leftLegAngle) * upperLegLength;
@@ -342,7 +338,7 @@ class Stickman {
     
     popMatrix();
     
-    // ===== 手臂和手枪绘制（不受翻转影响）=====
+    // ===== Arm =====
     pushMatrix();
     translate(x + bodyWidth/2, y + bodyHeight/2);
     
