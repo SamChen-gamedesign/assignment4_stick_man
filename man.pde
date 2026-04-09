@@ -14,6 +14,11 @@ class Stickman {
   boolean left = false, right = false, jump = false;
   int facing = 1;
   
+  // 生命值系统
+  int health = 5;
+  int invincibleFrames = 0;
+  int invincibleDuration = 30;
+  
   // 火柴人尺寸
   float bodyHeight = 40;
   float bodyWidth = 8;
@@ -67,6 +72,11 @@ class Stickman {
   }
   
   void update(ArrayList<Wall> walls, ArrayList<Platform> platforms) {
+    // 更新无敌帧
+    if (invincibleFrames > 0) {
+      invincibleFrames--;
+    }
+    
     if (right) facing = 1;
     if (left) facing = -1;
     
@@ -144,6 +154,34 @@ class Stickman {
     }
   }
   
+  void takeDamage(int damage) {
+    if (invincibleFrames > 0) return;
+    health -= damage;
+    invincibleFrames = invincibleDuration;
+    
+    if (health <= 0) {
+      health = 0;
+      die();
+    }
+  }
+  
+  void die() {
+    x = 100;
+    y = 500;
+    health = 5;
+    vy = 0;
+  }
+  
+  boolean checkCollisionWithEnemy(Enemy enemy) {
+    Rect playerRect = getRect();
+    Rect enemyRect = enemy.getRect();
+    
+    return (playerRect.x < enemyRect.x + enemyRect.w &&
+            playerRect.x + playerRect.w > enemyRect.x &&
+            playerRect.y < enemyRect.y + enemyRect.h &&
+            playerRect.y + playerRect.h > enemyRect.y);
+  }
+  
   boolean tryShoot() {
     float currentTime = millis() / 1000.0;
     if (currentTime - lastShootTime >= shootDelay) {
@@ -161,7 +199,7 @@ class Stickman {
     float armAngle = atan2(mouseRelativeY, mouseRelativeX);
     
     float handX = (x + bodyWidth/2) + cos(armAngle) * armLength;
-    float handY = (y + bodyHeight/2) + sin(armAngle) * armLength-5;
+    float handY = (y + bodyHeight/2) + sin(armAngle) * armLength - 10;
     
     bullets.add(new Bullet(handX, handY, armAngle, bulletSpeed));
   }
@@ -201,6 +239,36 @@ class Stickman {
     pushMatrix();
     translate(x + bodyWidth/2, y + bodyHeight/2);
     
+    // ===== 在头顶绘制血条 =====
+    float headY = -bodyHeight/2 - headSize/2;
+    float barWidth = 30;
+    float barHeight = 5;
+    float barX = -barWidth/2;
+    float barY = headY - headSize/2 - 8;
+    
+    // 血条背景
+    fill(0, 0, 0, 150);
+    noStroke();
+    rect(barX, barY, barWidth, barHeight);
+    
+    // 血条前景
+    fill(255, 0, 0);
+    float healthPercent = health / 5.0;
+    rect(barX, barY, barWidth * healthPercent, barHeight);
+    
+    // 血条边框
+    stroke(255);
+    noFill();
+    rect(barX, barY, barWidth, barHeight);
+    
+    // 血量数字
+    fill(255);
+    textSize(10);
+    textAlign(CENTER, CENTER);
+    text(health + "/5", 0, barY + barHeight/2);
+    textAlign(LEFT, BASELINE);
+    
+    // ===== 原有绘制代码 =====
     float swing = sin(walkCycle);
     boolean isWalking = onGround && (left || right);
     boolean isJumping = !onGround;
@@ -234,15 +302,23 @@ class Stickman {
     
     scale(facing, 1);
     
-    stroke(255);
-    strokeWeight(3);
-    fill(255);
+    // 受伤闪烁效果
+    if (invincibleFrames > 0 && (frameCount % 5 < 2)) {
+      stroke(255, 100, 100);
+      fill(255, 100, 100);
+    } else {
+      stroke(255);
+      fill(255);
+    }
     
-    float headY = -bodyHeight/2 - headSize/2;
-    ellipse(0, headY, headSize, headSize);
+    // 头部
+    float headYPos = -bodyHeight/2 - headSize/2;
+    ellipse(0, headYPos, headSize, headSize);
     
+    // 身体
     line(0, -bodyHeight/2, 0, bodyHeight/2);
     
+    // 左腿
     float leftHipX = 0;
     float leftHipY = bodyHeight/3;
     float leftKneeX = cos(leftLegAngle) * upperLegLength;
@@ -253,6 +329,7 @@ class Stickman {
     float leftAnkleY = leftKneeY + sin(leftLegAngle + leftKneeAngle) * lowerLegLength;
     line(leftKneeX, leftKneeY, leftAnkleX, leftAnkleY);
     
+    // 右腿
     float rightHipX = 0;
     float rightHipY = bodyHeight/3;
     float rightKneeX = cos(rightLegAngle) * upperLegLength;
@@ -264,10 +341,16 @@ class Stickman {
     line(rightKneeX, rightKneeY, rightAnkleX, rightAnkleY);
     
     popMatrix();
+    
+    // ===== 手臂和手枪绘制（不受翻转影响）=====
     pushMatrix();
     translate(x + bodyWidth/2, y + bodyHeight/2);
     
-    stroke(255);
+    if (invincibleFrames > 0 && (frameCount % 5 < 2)) {
+      stroke(255, 100, 100);
+    } else {
+      stroke(255);
+    }
     strokeWeight(3);
     
     float handX = cos(armAngle) * armLength;
@@ -317,6 +400,7 @@ class Stickman {
     popMatrix();
     popMatrix();
     
+    // ===== 碰撞箱绘制 =====
     pushMatrix();
     translate(x + bodyWidth/2, y + bodyHeight/2);
     scale(facing, 1);

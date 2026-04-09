@@ -61,6 +61,13 @@ class Platform {
     return false;
   }
   
+  boolean collidesWithEnemy(Rect enemy, float oldY) {
+    if (enemy.y + enemy.h <= y + 5 && oldY + enemy.h > y) {
+      return (enemy.x + enemy.w > x && enemy.x < x + w);
+    }
+    return false;
+  }
+  
   boolean collidesWithBullet(Rect bullet) {
     return (x < bullet.x + bullet.w && 
             x + w > bullet.x &&
