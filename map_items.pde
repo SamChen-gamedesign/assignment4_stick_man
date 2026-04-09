@@ -1,4 +1,4 @@
-// ========== 墙壁类（带碰撞箱） ==========
+// ========== 墙壁类 ==========
 class Wall {
   float x, y, w, h;
   color col;
@@ -30,7 +30,7 @@ class Wall {
   }
 }
 
-// ========== 平台类（可从上穿过） ==========
+// ========== 平台类 ==========
 class Platform {
   float x, y, w, h;
   color col;
@@ -55,10 +55,16 @@ class Platform {
   }
   
   boolean collidesWithPlayer(Rect player, float oldY) {
-    // 只有玩家从上往下落时才碰撞
     if (player.y + player.h <= y + 5 && oldY + player.h > y) {
       return (player.x + player.w > x && player.x < x + w);
     }
     return false;
+  }
+  
+  boolean collidesWithBullet(Rect bullet) {
+    return (x < bullet.x + bullet.w && 
+            x + w > bullet.x &&
+            y < bullet.y + bullet.h && 
+            y + h > bullet.y);
   }
 }

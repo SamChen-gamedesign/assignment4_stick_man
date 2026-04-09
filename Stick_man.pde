@@ -1,4 +1,4 @@
-// ========== 主程序入口 - 精简版 + 火柴人动画 ==========
+// ========== 主程序入口 ==========
 GameWorld world;
 Camera camera;
 Stickman player;
@@ -21,7 +21,7 @@ void setup() {
   // 创建火柴人玩家 (起始位置)
   player = new Stickman(100, 500);
   
-  // ========== 在这里用代码构建你的地图 ==========
+  // 构建地图
   buildMyMap();
 }
 
@@ -32,7 +32,7 @@ void draw() {
   camera.follow(player.x, player.y, width, height);
   camera.apply();
   
-  // 绘制网格（可选，方便定位）
+  // 绘制网格
   drawGrid();
   
   // 绘制所有物体
@@ -41,7 +41,15 @@ void draw() {
   
   // 更新并绘制火柴人
   player.update(walls, platforms);
+  
+  // 更新子弹
+  player.updateBullets(walls, platforms);
+  
+  // 绘制火柴人
   player.display();
+  
+  // 绘制子弹
+  player.drawBullets();
   
   camera.reset();
   
@@ -49,35 +57,35 @@ void draw() {
   drawHUD();
 }
 
-// ========== 在这里自定义你的地图 ==========
+// 构建地图
 void buildMyMap() {
   // 地面
   walls.add(new Wall(0, world.height - 50, world.width, 50));
   
-  // 示例：几个墙壁
+  // 示例墙壁
   walls.add(new Wall(300, 600, 50, 200));
   walls.add(new Wall(600, 550, 50, 250));
+  walls.add(new Wall(1000, 650, 50, 350));
   
-  // 示例：几个平台
+  // 示例平台
   platforms.add(new Platform(400, 500, 150, 20));
   platforms.add(new Platform(800, 450, 100, 20));
-  
-  // 你可以在这里添加更多墙壁和平台
-  // walls.add(new Wall(x, y, width, height));
-  // platforms.add(new Platform(x, y, width, height));
-  walls.add(new Wall(300, 1800, 50, 200));
+  platforms.add(new Platform(1200, 400, 200, 20));
 }
 
-// ========== 输入处理 ==========
+// 鼠标点击开火
+void mousePressed() {
+  player.tryShoot();
+}
+
+// 键盘控制
 void keyPressed() {
   if (key == 'a' || key == 'A') player.left = true;
   if (key == 'd' || key == 'D') player.right = true;
   if (key == ' ' || key == 'w' || key == 'W') player.jump = true;
   
-  // 调试按键
   if (key == 'c' || key == 'C') showCollision = !showCollision;
   
-  // 重置玩家位置
   if (key == 'r' || key == 'R') {
     player.x = 100;
     player.y = 500;
@@ -88,9 +96,4 @@ void keyPressed() {
 void keyReleased() {
   if (key == 'a' || key == 'A') player.left = false;
   if (key == 'd' || key == 'D') player.right = false;
-}
-
-void mousePressed() {
-  // 尝试开火
-  player.tryShoot();
 }
